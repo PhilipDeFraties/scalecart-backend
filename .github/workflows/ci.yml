@@ -11,7 +11,7 @@ on:
 jobs:
   rubocop:
     name: Run RuboCop
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -30,7 +30,7 @@ jobs:
         run: bundle exec rubocop
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       db:
@@ -41,12 +41,17 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: test
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
 
     env:
       RAILS_ENV: test
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       DB_HOST: 127.0.0.1
+      REDIS_URL: redis://127.0.0.1:6379/0
 
     steps:
       - uses: actions/checkout@v3
@@ -66,4 +71,4 @@ jobs:
           bin/rails db:migrate # Run migrations to generate schema
 
       - name: Run Tests
-        run: bin/rails test
+        run: bundle exec rspec

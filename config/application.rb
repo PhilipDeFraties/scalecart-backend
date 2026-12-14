@@ -41,8 +41,15 @@ module ScalecartBackend
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = false
 
-    config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: '_scalecart_session'
+    # Sessions live in Redis (not the cookie) so they are shared across Puma
+    # workers/hosts and can be revoked server-side. The cookie holds only the ID.
+    config.session_store :cache_store,
+                         cache: ActiveSupport::Cache::RedisCacheStore.new(
+                           url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"),
+                           namespace: "session"
+                         ),
+                         expire_after: 1.hour,
+                         key: "_scalecart_session"
 
     config.middleware.use Rack::Attack
   end
