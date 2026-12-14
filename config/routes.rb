@@ -4,4 +4,5 @@ Rails.application.routes.draw do
 
   post '/login', to: 'sessions#login'
   delete '/logout', to: 'sessions#logout'
+  get '/check_session', to: 'sessions#check_session'
 end
