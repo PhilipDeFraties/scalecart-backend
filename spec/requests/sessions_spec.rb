@@ -25,6 +25,13 @@ RSpec.describe 'Authentication API', type: :request do
     end
 
     context 'when login attempts exceed the limit for an email' do
+      before do
+        Rack::Attack.enabled = true
+        Rack::Attack.reset!
+      end
+
+      after { Rack::Attack.enabled = false }
+
       it "returns a too many requests error, but doesn't block other email logins" do
         headers = { "REMOTE_ADDR" => "1.2.3.4" }
 
